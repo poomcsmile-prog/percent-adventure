@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Percent Adventure | เกมร้อยละ ม.1</title>
+<style>
+:root{font-family:system-ui,"Tahoma",sans-serif;color:#203047;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;padding:18px}.wrap{max-width:720px;margin:auto}
+.card{background:white;border:1px solid #dce4ef;border-radius:18px;padding:20px;box-shadow:0 5px 20px #23334a0c;margin:12px 0}
+.center{text-align:center}.hero{font-size:64px}.muted{color:#64748b}.accent{color:#315fce}
+button{font:inherit;cursor:pointer}.primary{border:0;background:#315fce;color:white;font-weight:750;border-radius:12px;padding:13px 18px;width:100%}
+.choice{display:block;width:100%;text-align:left;background:white;color:#203047;border:1px solid #d8e1ed;border-radius:12px;padding:14px;margin:8px 0}
+.choice:disabled{opacity:1}.good{background:#e9f9ef;border:2px solid #239b58}.bad{background:#fff0f0;border:2px solid #d34b4b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f5fb;border-radius:12px;padding:12px}
+.bar{height:9px;background:#e5eaf2;border-radius:20px;overflow:hidden}.fill{height:100%;background:#315fce}
+.timer{font-size:28px;font-weight:800}.hidden{display:none!important}.feedback{background:#f1f5fb;padding:14px;border-radius:12px;line-height:1.65}
+input{font:inherit;width:100%;padding:12px;border:1px solid #ccd6e3;border-radius:10px;margin:8px 0 14px}
+.review{background:#f1f5fb;border-radius:10px;padding:12px;margin:8px 0;font-size:14px;line-height:1.6}
+@media(max-width:480px){body{padding:10px}.card{padding:15px}.hero{font-size:54px}}
+</style>
+</head>
+<body><main class="wrap">
+<section id="start" class="card center">
+ <div class="hero">🏰</div><h1>อาณาจักรร้อยละ</h1><h2 class="accent">PERCENT ADVENTURE</h2>
+ <p class="muted">เกมคณิตศาสตร์ เรื่องร้อยละ ชั้นมัธยมศึกษาปีที่ 1</p>
+ <div class="grid">
+  <div class="stat"><b>⚔️ 20</b><br><small>ด่าน</small></div>
+  <div class="stat"><b>⏱️ 30 วิ</b><br><small>ต่อข้อ</small></div>
+  <div class="stat"><b>⭐ 100</b><br><small>คะแนนเต็ม</small></div>
+ </div>
+ <p>ตอบถูกข้อละ 5 คะแนน พร้อมเฉลยหลังตอบทุกข้อ</p>
+ <label for="student">ชื่อนักเรียน (ไม่บังคับ)</label><input id="student" placeholder="พิมพ์ชื่อเล่นหรือชื่อ-นามสกุล">
+ <button class="primary" id="startBtn">🚀 เริ่มการผจญภัย</button>
+ <p class="muted"><small>ไม่ต้องสมัครสมาชิก ไม่ต้องเข้าสู่ระบบ</small></p>
+</section>
+<section id="play" class="hidden">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px"><b id="stage">ด่าน 1 / 20</b><b>คะแนน <span id="score">0</span></b></div>
+  <div class="bar" style="margin:10px 0"><div class="fill" id="progress" style="width:5%"></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="world">🌲 ป่าปริศนา</b><span class="timer"><span id="time">30</span> วิ</span></div>
+  <div class="bar" style="margin-top:8px"><div class="fill" id="timebar" style="width:100%;background:#239b58"></div></div>
+ </div>
+ <div class="card">
+  <h3 id="question"></h3><div id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="primary hidden" style="margin-top:12px">ด่านต่อไป ➜</button>
+ </div>
+</section>
+<section id="result" class="card center hidden">
+ <div style="font-size:58px" id="medal">🏆</div><h1>จบการผจญภัย!</h1>
+ <p id="resultName"></p><div class="accent" style="font-size:42px;font-weight:850" id="finalScore">0/100</div>
+ <h3 id="grade"></h3>
+ <div class="grid"><div class="stat"><b id="correct">0</b><br><small>ตอบถูก</small></div><div class="stat"><b id="wrong">0</b><br><small>ตอบผิด/หมดเวลา</small></div><div class="stat"><b>20</b><br><small>จำนวนข้อ</small></div></div>
+ <h3 style="text-align:left">📋 เฉลยและผลรายข้อ</h3><div id="review" style="text-align:left"></div>
+ <button class="primary" id="again">🔄 เล่นอีกครั้ง</button>
+</section>
+</main>
+<script>
+const Q=[
+['🌲 ป่าปริศนา','จงเปลี่ยน 25% ให้อยู่ในรูปทศนิยม',['0.025','0.25','2.5','25.0'],1,'25 ÷ 100 = 0.25 ดังนั้น 25% = 0.25'],
+['🌲 ป่าปริศนา','จงเปลี่ยน 0.45 ให้อยู่ในรูปร้อยละ',['4.5%','450%','45%','0.45%'],2,'0.45 × 100 = 45 ดังนั้น 0.45 = 45%'],
+['🌉 สะพานตัวเลข','10% เขียนเป็นทศนิยมได้เท่าไร',['0.1','1.0','0.01','10.0'],0,'10 ÷ 100 = 0.10 หรือ 0.1'],
+['🌉 สะพานตัวเลข','0.08 คิดเป็นร้อยละเท่าไร',['80%','8%','0.8%','800%'],1,'0.08 × 100 = 8 ดังนั้นเท่ากับ 8%'],
+['🗻 ภูเขาแห่งความคิด','จงเปลี่ยน 75% เป็นทศนิยม',['7.5','0.075','0.75','75.0'],2,'75 ÷ 100 = 0.75'],
+['🗻 ภูเขาแห่งความคิด','0.6 เท่ากับร้อยละเท่าไร',['6%','0.6%','600%','60%'],3,'0.6 × 100 = 60 ดังนั้นเท่ากับ 60%'],
+['🏕️ ค่ายนักคำนวณ','จงเปลี่ยน 125% เป็นทศนิยม',['0.125','12.5','1.25','125.0'],2,'125 ÷ 100 = 1.25'],
+['🏕️ ค่ายนักคำนวณ','0.35 เท่ากับร้อยละเท่าไร',['35%','3.5%','350%','0.35%'],0,'0.35 × 100 = 35 ดังนั้นเท่ากับ 35%'],
+['🏰 ปราสาทร้อยละ','จงเปลี่ยน 5% เป็นทศนิยม',['0.5','0.05','0.005','5.0'],1,'5 ÷ 100 = 0.05'],
+['🏰 ปราสาทร้อยละ','0.9 เท่ากับร้อยละเท่าไร',['9%','0.9%','90%','900%'],2,'0.9 × 100 = 90 ดังนั้นเท่ากับ 90%'],
+['💎 ถ้ำอัญมณี','จงเปลี่ยน 150% เป็นทศนิยม',['15','0.15','1.5','150'],2,'150 ÷ 100 = 1.5'],
+['💎 ถ้ำอัญมณี','0.625 เท่ากับร้อยละเท่าไร',['6.25%','62.5%','625%','0.625%'],1,'0.625 × 100 = 62.5 ดังนั้นเท่ากับ 62.5%'],
+['⚔️ สนามรบตัวเลข','สินค้าราคา 200 บาท ลดราคา 10% จะลดกี่บาท',['10 บาท','20 บาท','30 บาท','40 บาท'],1,'10/100 × 200 = 20 บาท'],
+['⚔️ สนามรบตัวเลข','นักเรียนทำข้อสอบถูก 18 ข้อ จากทั้งหมด 20 ข้อ คิดเป็นกี่เปอร์เซ็นต์',['80%','85%','90%','95%'],2,'(18 ÷ 20) × 100 = 90%'],
+['🌟 หอคอยแห่งปัญญา','จงเปลี่ยน 7.5% เป็นทศนิยม',['0.75','0.075','0.0075','7.5'],1,'7.5 ÷ 100 = 0.075'],
+['🌟 หอคอยแห่งปัญญา','1.75 คิดเป็นร้อยละเท่าไร',['17.5%','175%','1.75%','1750%'],1,'1.75 × 100 = 175%'],
+['👑 ห้องบัลลังก์','เสื้อราคา 500 บาท ลด 20% จะลดราคาเท่าไร',['50 บาท','80 บาท','100 บาท','120 บาท'],2,'20/100 × 500 = 100 บาท'],
+['👑 ห้องบัลลังก์','ถ้าคะแนน 40 คะแนน จากคะแนนเต็ม 50 คะแนน คิดเป็นกี่เปอร์เซ็นต์',['60%','70%','75%','80%'],3,'(40 ÷ 50) × 100 = 80%'],
+['🐉 ปราบมังกรร้อยละ','จำนวนใดมีค่าเท่ากับ 0.025',['2.5%','25%','0.25%','250%'],0,'0.025 × 100 = 2.5%'],
+['🐉 ปราบมังกรร้อยละ','สินค้าราคา 800 บาท ลด 15% ต้องจ่ายเงินเท่าไร',['120 บาท','680 บาท','720 บาท','785 บาท'],1,'ส่วนลด = 15/100 × 800 = 120 บาท ราคาที่จ่าย = 800 − 120 = 680 บาท']
+];
+let i=0,score=0,right=0,wrong=0,seconds=30,timer=null,locked=false,results=[],name='นักเรียน';
+const $=id=>document.getElementById(id);
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function start(){stop();i=0;score=0;right=0;wrong=0;results=[];name=$('student').value.trim()||'นักเรียน';$('start').classList.add('hidden');$('result').classList.add('hidden');$('play').classList.remove('hidden');show()}
+function show(){stop();locked=false;seconds=30;let q=Q[i];$('stage').textContent=`ด่าน ${i+1} / 20`;$('score').textContent=score;$('progress').style.width=((i+1)/20*100)+'%';$('world').textContent=q[0];$('question').textContent=q[1];$('time').textContent=seconds;$('timebar').style.width='100%';$('timebar').style.background='#239b58';$('feedback').classList.add('hidden');$('next').classList.add('hidden');$('options').innerHTML='';
+q[2].forEach((v,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+j)+'. '+v;b.onclick=()=>answer(j);$('options').appendChild(b)});
+timer=setInterval(()=>{seconds--;$('time').textContent=seconds;$('timebar').style.width=(seconds/30*100)+'%';if(seconds<=10)$('timebar').style.background='#d34b4b';if(seconds<=0)answer(-1)},1000)}
+function answer(n){if(locked)return;locked=true;stop();let q=Q[i],ok=n===q[3];if(ok){score+=5;right++}else wrong++;results.push({ok,answer:q[2][q[3]],why:q[4]});$('score').textContent=score;
+[...$('options').children].forEach((b,j)=>{b.disabled=true;if(j===q[3])b.classList.add('good');if(j===n&&!ok)b.classList.add('bad')});
+$('feedback').classList.remove('hidden');$('feedback').innerHTML=`<b>${ok?'🎉 ตอบถูก! +5 คะแนน':'💡 คำตอบยังไม่ถูกต้อง'}</b><br>คำตอบที่ถูก: <b>${q[2][q[3]]}</b><br><br>${q[4]}${n===-1?'<br>หมดเวลาแล้ว!':''}`;$('next').classList.remove('hidden');$('next').textContent=i===19?'🏆 ดูผลการผจญภัย':'ด่านต่อไป ➜'}
+function finish(){stop();$('play').classList.add('hidden');$('result').classList.remove('hidden');$('resultName').textContent='นักเรียน: '+name;$('finalScore').textContent=score+'/100';$('correct').textContent=right;$('wrong').textContent=wrong;let g=score>=90?['🏆','ยอดเยี่ยม! นักล่าร้อยละระดับตำนาน']:score>=80?['🥇','ดีมาก! ผู้พิชิตอาณาจักร']:score>=70?['🥈','ดี! นักผจญภัยผู้เก่งกาจ']:score>=50?['🥉','ผ่าน! ฝึกฝนต่ออีกนิด']:['🌱','พยายามอีกครั้งนะ ฝึกฝนแล้วจะเก่งขึ้น'];$('medal').textContent=g[0];$('grade').textContent=g[1];$('review').innerHTML='';results.forEach((r,j)=>{let d=document.createElement('div');d.className='review';d.innerHTML=`<b>ข้อ ${j+1} ${r.ok?'✓ ถูก':'✗ ผิด/หมดเวลา'}</b><br>คำตอบ: ${r.answer}<br>${r.why}`;$('review').appendChild(d)})}
+$('startBtn').onclick=start;$('next').onclick=()=>{if(i<19){i++;show()}else finish()};$('again').onclick=()=>{$('result').classList.add('hidden');$('start').classList.remove('hidden')};
+</script></body></html>
